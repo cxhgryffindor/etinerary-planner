@@ -1,15 +1,24 @@
 // =============================================================
-// ITINERARY DATA — edit THIS file to update the website
+// TRIP DATA — Europe 2026 — edit THIS file to update this trip
 //
 // HOW TO UPDATE:
 //   • Add / remove a spot object in any day's items[] array
-//   • Change a photoUrl to any direct Unsplash (or other) image link
+//   • Change a photoUrl to any img/europe-2026/... path (or other direct image link)
 //   • Update costs, times, hotel names, notes freely
 //   • Change tentative:true → false when a day is confirmed
 //   • Push to GitHub → GitHub Pages auto-refreshes
+//   • Add food spots in FOODS below (or use the Food tab — saved in your browser)
 //
-// index.html is the rendering engine — you should rarely need to touch it.
+// This is one trip among possibly several — see trips/_registry.js for the
+// full list shown on the home page, and trips/_template.js to start a new one.
+// engine.js is the shared rendering engine — you should rarely need to touch it.
 // =============================================================
+
+// Wrapped in an IIFE so these names (TRIP, HOTELS, DAYS…) stay local to this
+// file — trip.html loads one trip file + engine.js as plain <script> tags
+// that share one global scope, and engine.js has its own top-level TRIP/
+// HOTELS/DAYS consts, so this file's versions must NOT leak out as globals.
+(function(){
 
 // ── Trip metadata ────────────────────────────────────────────
 const TRIP = {
@@ -52,6 +61,27 @@ const G = {
 // ── Transport icons for the edit-mode picker ─────────────────
 const TRANSPORT_ICONS = ["🚶","🚆","🚂","🚌","🚗","🚠","⛴","🚣","🚲","🛺","🚡","✈","🚐","🛳"];
 
+// ── Food wishlist (defaults — Food tab also saves to browser) ─
+//   name     — place or dish you want to try
+//   city     — must match one of FOOD_CITIES (for filters & “near me”)
+//   cuisine  — optional tag (e.g. "Dutch", "Fondue")
+//   price    — "€" | "€€" | "€€€" or ""
+//   note     — optional tip
+//   mapsUrl  — optional full Google Maps link; leave blank to auto-search
+//   lat/lng  — optional; improves “Near me” distance (decimal degrees)
+const FOOD_CITIES = [
+  "Amsterdam","Rotterdam","Delft","Utrecht","Köln","Heidelberg",
+  "Zermatt","Grindelwald","Lauterbrunnen","Zürich","Lucerne"
+];
+
+const FOODS = [
+  { id:"food-hallen",  name:"Foodhallen", city:"Amsterdam", cuisine:"Food hall",     price:"€€",  note:"De Hallen — many stalls in one hall", lat:52.3648, lng:4.8676 },
+  { id:"food-rijks",   name:"Café de Jaren", city:"Amsterdam", cuisine:"Dutch café", price:"€€",  note:"Canal-side lunch", lat:52.3638, lng:4.8922 },
+  { id:"food-vanstapele",   name:"Van Stapele", city:"Amsterdam", cuisine:"Cookies", price:"€",  note:"Prepare to queue", lat:52.3638, lng:4.8922 },
+  { id:"food-kolsch",  name:"Früh am Dom", city:"Köln", cuisine:"Kölsch brewery",   price:"€",   note:"Classic Kölsch near the Dom", lat:50.9413, lng:6.9583 },
+  { id:"food-fondue",  name:"Swiss fondue (pick a spot)", city:"Zürich", cuisine:"Swiss", price:"€€€", note:"Add your chosen restaurant in the Food tab", lat:47.3769, lng:8.5417 }
+];
+
 // ── Costs tab ────────────────────────────────────────────────
 const COSTS = {
   hotels: HOTELS.map(h => ({ name:h.name, sub:`${h.city} · ${h.nights} night${h.nights>1?"s":""}`, amt:h.cost })),
@@ -79,174 +109,174 @@ const COSTS = {
 // ── Shared photo URLs ─────────────────────────────────────────
 // Change any of these to update photos across all days that use them.
 const PHOTOS = {
-  schiphol: "img/schiphol.jpg",
-  mercure: "img/mercure.jpg",
-  zaandam: "img/zaandam.jpg",
-  gedemptegracht: "img/gedemptegracht.jpg",
-  inntelhotel: "img/inntelhotel.jpg",
-  zaandijk: "img/zaandijk.jpg",
-  zaansSchans: "img/zaanseschans.jpg",
-  cheesefactory: "img/cheesefactory.jpg",
-  woodenShoe:   "img/woodenshoe.jpg",
-  windmills: "img/windmills.jpg",
-  millsgiftshop: "img/millsgiftshop.jpg",
-  henriwillig: "img/henriwillig.jpg",
-  damrak: "img/damrak.jpg",
-  damSquare:    "img/damsquare.jpg",
-  centraal:     "img/ceentral.jpg",
-  monument: "img/monument.jpg",
-  ninestreet: "img/9street.jpg",
-  winkel: "img/winkel43.jpg",
-  haarlem: "img/haarlem.jpg",
-  grotemarkt: "img/GroteMarkt.jpg",
-  gravestenenbrug: "img/Gravestenenbrug.jpg",
-  koepelgevangenis: "img/Koepelgevangenis.jpg",
-  deadriaan: "img/DeAdriaanWindmill.jpg",
-  rijksmuseum:  "img/Rijksmuseum.jpg",
-  museumplein: "img/Museumplein.jpg",
-  AlbertCuypMarket: "img/AlbertCuypMarket.jpg",
-  vondelpark:   "img/Vondelpark.jpg",
-  flowerMarket: "img/Bloemenmarkt.jpg",
-  nemo:         "img/NEMO.jpg",
-  canal: "img/CanalCruise.jpg",
-  herengracht: "img/Herengracht.jpg",
-  dewallen: "img/DeWallen.jpg",
-  rotterdam:    "img/rotterdam.jpg",
-  lutchsingel: "img/Luchtsingel.jpg",
-  blaaksaturdaymarket: "img/blaaksaturdaymarket.jpg",
-  markthal: "img/Markthal.jpg",
-  blaaktoren: "img/Blaaktoren.jpg",
-  kijkkubus: "img/Kijk-Kubus.jpg",
-  OHWH: "img/OHWH.jpg",
-  erasmusbrug: "img/Erasmusbrug.jpg",
-  depot: "img/DepotBoijmans.jpg",
-  delft: "img/Delft.jpg",
-  tulibrary: "img/TULibrary.jpg",
-  delftwindmill: "img/DelftWindmill.jpg",
-  blueheart: "img/blueheart.jpg",
-  bonteossteeg: "img/bonteossteeg.jpg",
-  niewekerk: "img/nieuwekerk.jpg",
-  oudekerk: "img/oudekerk.jpg",
-  kolk: "img/kolk.jpg",
-  dinner: "img/dinner.jpg",
-  scheveningen: "img/scheveningen.jpg",
-  kurhaushotel: "img/kurhaushotel.jpg",
-  ferris: "img/ferris.jpg",
-  lighthouse: "img/lighthouse.jpg",
-  sunset: "img/sunset.jpg",
-  dehaar: "img/DeHaar.jpg",
-  garden: "img/garden.jpg",
-  castleinterior: "img/GreatHall.jpg",
-  utrecht: "img/utrecht.jpg",
-  inktpot: "img/DeInktpot.jpg",
-  trafficlight: "img/miffytraffic.jpg",
-  nijntjepleintje: "img/nijntjepleintje.jpg",
-  neude: "img/neude.jpg",
-  sint: "img/SintWillibrorduskerk.jpg",
-  domtower: "img/domtower.jpg",
-  domkerk: "img/Domkerk.jpg",
-  pandhof: "img/Pandhof.jpg",
-  groeten: "img/Groeten.jpg",
-  dickbruna: "img/dickbruna.jpg",
-  oudegracht: "img/Oudegracht.jpg",
-  cityclass: "img/cityclass.jpg",
-  kolnerdom: "img/kolnerdom.jpg",
-  jaychou: "img/jaychou.jpg",
-  fischmarkt: "img/Fischmarkt.jpg",
-  rievkoochebud: "img/rievkoochebud.jpg",
-  oldmarket: "img/oldmarket.jpg",
-  equestrian: "img/equestrian.jpg",
-  droppedcone: "img/droppedcone.jpg",
-  hohenzollern: "img/hohenzollern.jpg",
-  kolntriangle: "img/k-lntriangle.jpg",
-  rheinboulevard: "img/Rheinboulevard.jpg",
-  augustiner: "img/augustiner.jpg",
-  intercity: "img/intercity.jpg",
-  altstadt: "img/Altstadt.jpg",
-  hauptstrasse: "img/hauptstrasse.jpg",
-  heiliggeistkirche: "img/Heiliggeistkirche.jpg",
-  kornmarkt: "img/konmarkt.jpg",
-  heidelberguni: "img/heidelberguniversity.jpg",
-  scholoss: "img/heidelbergcastle.jpg",
-  oldbridge: "img/oldbrigehei.jpg",
-  snakepath: "img/snakepath.jpg",
-  philosophenweg: "img/philosophenweg.jpg",
-  neckarwiese: "img/neckerwiese.jpg",
-  oostpoort: "img/Oostpoort.jpg",
-  jagerhof: "img/jagerhof.jpg",
-  blacksheep: "img/blacksheep.jpg",
-  Kirchbrücke: "img/Kirchbrücke.jpg",
-  Coop: "img/Coop.jpg",
-  mama: "img/mama.jpg",
-  limmat: "img/limmat.jpg",
-  bahnhofstrasse: "img/bahnhofstrasse.jpg",
-  swissmusuem: "img/swissmuseum.jpg",
-  fraumunster: "img/fraumunster.jpg",
-  lindenhof: "img/lindenhof.jpg",
-  Augustinergasse: "img/Augustinergasse.jpg",
-  gornergratstation: "img/gornergratstation.jpg",
-  gornergratsubmit: "img/gornergratsubmit.jpg",
-  Hinterdorfstrasse: "img/Hinterdorfstrasse.jpg",
-  Müriniviewpoint: "img/Müriniviewpoint.jpg",
-  rotenboden: "img/rotenboden.jpg",
-  zermattline: "img/zermattline.jpg",
-  Riffelberg: "img/Riffelberg.jpg",
-  riffelsee: "img/riffelsee.jpg",
-  toboggan: "img/toboggan.jpg",
-  spiez: "img/spiez.jpg",
-  Luftseilbahn: "img/Luftseilbahn.jpg",
-  grindelwaldvillage: "img/grindelwaldvillage.jpg",
-  firstgarage: "img/firstgarage.jpg",
-  grindelwald:  "img/grindelwald.jpg",
-  grinhotel: "img/hotelgrin.jpg",
-  Interlakendock: "img/Interlakendock.jpg",
-  brienzboat: "img/brienzboat.jpg",
-  Iseltwald: "img/Iseltwald.jpg",
-  SeeburgCastle: "img/SeeburgCastle.jpg",
-  Iseltwaldvillage: "img/Iseltwaldvillage.jpg",
-  Höhemattepark: "img/Höhemattepark.jpg",
-  Oberhofen: "img/Oberhofen.jpg",
-  Spiezcastle: "img/Spiezcastle.jpg",
-  Spiezvineyard: "img/Spiezvineyard.jpg",
-  CrashLanding: "img/CrashLanding.jpg",
-  Lakethun: "img/Lakethun.jpg",
-  firstvalley: "img/firstvalley.jpg",
-  cliffwalk: "img/cliffwalk.jpg",
-  Lauterbrunnenstation: "img/Lauterbrunnenstation.jpg",
-  bikerental: "img/bikerental.jpg",
-  staubbachfalls: "img/staubbachfalls.jpg",
-  StaubbachbänkliWengen: "img/StaubbachbänkliWengen.jpg",
-  Stechelberg: "img/Stechelberg.jpg",
-  Bachalpsee: "img/Bachalpsee.jpg",
-  Mürrenbachfallview: "img/Mürrenbachfallview.jpg",
-  KircheWengen: "img/KircheWengen.jpg",
-  wengen: "img/wengen.jpg",
-  LauterbrunnenChurch: "img/LauterbrunnenChurch.jpg",
-  Lauterbrunnenvalley: "img/Lauterbrunnenvalley.jpg",
-  zurichhb: "img/zurichhb.jpg",
-  Niederdorf: "img/Niederdorf.jpg",
-  Grossmünster: "img/Grossmünster.jpg",
-  StPeterChurch: "img/St.Peter'sChurch.jpg",
-  Rathaus: "img/Rathaus.jpg",
-  lakezurich: "img/lakezurich.jpg",
-  siwsschuchi: "img/swisschuchi.jpg",
-  transportmuseum: "img/transportmuseum.jpg",
-  lionmonument: "img/lionmonument.jpg",
-  lucerncruise: "img/lucerncruise.jpg",
-  lucernkornmart: "img/lucernkornmart.jpg",
-  Weinmarkt: "img/Weinmarkt.jpg",
-  Hirschenplatz: "img/Hirschenplatz.jpg",
-  Kapellbruecke: "img/Kapellbruecke.jpg",
-  Spreuerbrücke: "img/Spreuerbrücke.jpg",
-  LuzernBahnhof: "img/LuzernBahnhof.jpg",
-  KriensGondola: "img/KriensGondola.jpg",
-  pilatus: "img/pilatus.jpg",
-  Alpnachstad: "img/Alpnachstad.jpg",
-  stanserhorn: "img/stanserhorn.jpg",
-  Stanserhornsummit: "img/Stanserhornsummit.jpg",
-  cabrio: "img/cabrio.jpg",
+  schiphol: "img/europe-2026/schiphol.jpg",
+  mercure: "img/europe-2026/mercure.jpg",
+  zaandam: "img/europe-2026/zaandam.jpg",
+  gedemptegracht: "img/europe-2026/gedemptegracht.jpg",
+  inntelhotel: "img/europe-2026/inntelhotel.jpg",
+  zaandijk: "img/europe-2026/zaandijk.jpg",
+  zaansSchans: "img/europe-2026/zaanseschans.jpg",
+  cheesefactory: "img/europe-2026/cheesefactory.jpg",
+  woodenShoe:   "img/europe-2026/woodenshoe.jpg",
+  windmills: "img/europe-2026/windmills.jpg",
+  millsgiftshop: "img/europe-2026/millsgiftshop.jpg",
+  henriwillig: "img/europe-2026/henriwillig.jpg",
+  damrak: "img/europe-2026/damrak.jpg",
+  damSquare:    "img/europe-2026/damsquare.jpg",
+  centraal:     "img/europe-2026/ceentral.jpg",
+  monument: "img/europe-2026/monument.jpg",
+  ninestreet: "img/europe-2026/9street.jpg",
+  winkel: "img/europe-2026/winkel43.jpg",
+  haarlem: "img/europe-2026/haarlem.jpg",
+  grotemarkt: "img/europe-2026/GroteMarkt.jpg",
+  gravestenenbrug: "img/europe-2026/Gravestenenbrug.jpg",
+  koepelgevangenis: "img/europe-2026/Koepelgevangenis.jpg",
+  deadriaan: "img/europe-2026/DeAdriaanWindmill.jpg",
+  rijksmuseum:  "img/europe-2026/Rijksmuseum.jpg",
+  museumplein: "img/europe-2026/Museumplein.jpg",
+  AlbertCuypMarket: "img/europe-2026/AlbertCuypMarket.jpg",
+  vondelpark:   "img/europe-2026/Vondelpark.jpg",
+  flowerMarket: "img/europe-2026/Bloemenmarkt.jpg",
+  nemo:         "img/europe-2026/NEMO.jpg",
+  canal: "img/europe-2026/CanalCruise.jpg",
+  herengracht: "img/europe-2026/Herengracht.jpg",
+  dewallen: "img/europe-2026/DeWallen.jpg",
+  rotterdam:    "img/europe-2026/rotterdam.jpg",
+  lutchsingel: "img/europe-2026/Luchtsingel.jpg",
+  blaaksaturdaymarket: "img/europe-2026/blaaksaturdaymarket.jpg",
+  markthal: "img/europe-2026/Markthal.jpg",
+  blaaktoren: "img/europe-2026/Blaaktoren.jpg",
+  kijkkubus: "img/europe-2026/Kijk-Kubus.jpg",
+  OHWH: "img/europe-2026/OHWH.jpg",
+  erasmusbrug: "img/europe-2026/Erasmusbrug.jpg",
+  depot: "img/europe-2026/DepotBoijmans.jpg",
+  delft: "img/europe-2026/Delft.jpg",
+  tulibrary: "img/europe-2026/TULibrary.jpg",
+  delftwindmill: "img/europe-2026/DelftWindmill.jpg",
+  blueheart: "img/europe-2026/blueheart.jpg",
+  bonteossteeg: "img/europe-2026/bonteossteeg.jpg",
+  niewekerk: "img/europe-2026/nieuwekerk.jpg",
+  oudekerk: "img/europe-2026/oudekerk.jpg",
+  kolk: "img/europe-2026/kolk.jpg",
+  dinner: "img/europe-2026/dinner.jpg",
+  scheveningen: "img/europe-2026/scheveningen.jpg",
+  kurhaushotel: "img/europe-2026/kurhaushotel.jpg",
+  ferris: "img/europe-2026/ferris.jpg",
+  lighthouse: "img/europe-2026/lighthouse.jpg",
+  sunset: "img/europe-2026/sunset.jpg",
+  dehaar: "img/europe-2026/DeHaar.jpg",
+  garden: "img/europe-2026/garden.jpg",
+  castleinterior: "img/europe-2026/GreatHall.jpg",
+  utrecht: "img/europe-2026/utrecht.jpg",
+  inktpot: "img/europe-2026/DeInktpot.jpg",
+  trafficlight: "img/europe-2026/miffytraffic.jpg",
+  nijntjepleintje: "img/europe-2026/nijntjepleintje.jpg",
+  neude: "img/europe-2026/neude.jpg",
+  sint: "img/europe-2026/SintWillibrorduskerk.jpg",
+  domtower: "img/europe-2026/domtower.jpg",
+  domkerk: "img/europe-2026/Domkerk.jpg",
+  pandhof: "img/europe-2026/Pandhof.jpg",
+  groeten: "img/europe-2026/Groeten.jpg",
+  dickbruna: "img/europe-2026/dickbruna.jpg",
+  oudegracht: "img/europe-2026/Oudegracht.jpg",
+  cityclass: "img/europe-2026/cityclass.jpg",
+  kolnerdom: "img/europe-2026/kolnerdom.jpg",
+  jaychou: "img/europe-2026/jaychou.jpg",
+  fischmarkt: "img/europe-2026/Fischmarkt.jpg",
+  rievkoochebud: "img/europe-2026/rievkoochebud.jpg",
+  oldmarket: "img/europe-2026/oldmarket.jpg",
+  equestrian: "img/europe-2026/equestrian.jpg",
+  droppedcone: "img/europe-2026/droppedcone.jpg",
+  hohenzollern: "img/europe-2026/hohenzollern.jpg",
+  kolntriangle: "img/europe-2026/k-lntriangle.jpg",
+  rheinboulevard: "img/europe-2026/Rheinboulevard.jpg",
+  augustiner: "img/europe-2026/augustiner.jpg",
+  intercity: "img/europe-2026/intercity.jpg",
+  altstadt: "img/europe-2026/Altstadt.jpg",
+  hauptstrasse: "img/europe-2026/hauptstrasse.jpg",
+  heiliggeistkirche: "img/europe-2026/Heiliggeistkirche.jpg",
+  kornmarkt: "img/europe-2026/konmarkt.jpg",
+  heidelberguni: "img/europe-2026/heidelberguniversity.jpg",
+  scholoss: "img/europe-2026/heidelbergcastle.jpg",
+  oldbridge: "img/europe-2026/oldbrigehei.jpg",
+  snakepath: "img/europe-2026/snakepath.jpg",
+  philosophenweg: "img/europe-2026/philosophenweg.jpg",
+  neckarwiese: "img/europe-2026/neckerwiese.jpg",
+  oostpoort: "img/europe-2026/Oostpoort.jpg",
+  jagerhof: "img/europe-2026/jagerhof.jpg",
+  blacksheep: "img/europe-2026/blacksheep.jpg",
+  Kirchbrücke: "img/europe-2026/Kirchbrücke.jpg",
+  Coop: "img/europe-2026/Coop.jpg",
+  mama: "img/europe-2026/mama.jpg",
+  limmat: "img/europe-2026/limmat.jpg",
+  bahnhofstrasse: "img/europe-2026/bahnhofstrasse.jpg",
+  swissmusuem: "img/europe-2026/swissmuseum.jpg",
+  fraumunster: "img/europe-2026/fraumunster.jpg",
+  lindenhof: "img/europe-2026/lindenhof.jpg",
+  Augustinergasse: "img/europe-2026/Augustinergasse.jpg",
+  gornergratstation: "img/europe-2026/gornergratstation.jpg",
+  gornergratsubmit: "img/europe-2026/gornergratsubmit.jpg",
+  Hinterdorfstrasse: "img/europe-2026/Hinterdorfstrasse.jpg",
+  Müriniviewpoint: "img/europe-2026/Müriniviewpoint.jpg",
+  rotenboden: "img/europe-2026/rotenboden.jpg",
+  zermattline: "img/europe-2026/zermattline.jpg",
+  Riffelberg: "img/europe-2026/Riffelberg.jpg",
+  riffelsee: "img/europe-2026/riffelsee.jpg",
+  toboggan: "img/europe-2026/toboggan.jpg",
+  spiez: "img/europe-2026/spiez.jpg",
+  Luftseilbahn: "img/europe-2026/Luftseilbahn.jpg",
+  grindelwaldvillage: "img/europe-2026/grindelwaldvillage.jpg",
+  firstgarage: "img/europe-2026/firstgarage.jpg",
+  grindelwald:  "img/europe-2026/grindelwald.jpg",
+  grinhotel: "img/europe-2026/hotelgrin.jpg",
+  Interlakendock: "img/europe-2026/Interlakendock.jpg",
+  brienzboat: "img/europe-2026/brienzboat.jpg",
+  Iseltwald: "img/europe-2026/Iseltwald.jpg",
+  SeeburgCastle: "img/europe-2026/SeeburgCastle.jpg",
+  Iseltwaldvillage: "img/europe-2026/Iseltwaldvillage.jpg",
+  Höhemattepark: "img/europe-2026/Höhemattepark.jpg",
+  Oberhofen: "img/europe-2026/Oberhofen.jpg",
+  Spiezcastle: "img/europe-2026/Spiezcastle.jpg",
+  Spiezvineyard: "img/europe-2026/Spiezvineyard.jpg",
+  CrashLanding: "img/europe-2026/CrashLanding.jpg",
+  Lakethun: "img/europe-2026/Lakethun.jpg",
+  firstvalley: "img/europe-2026/firstvalley.jpg",
+  cliffwalk: "img/europe-2026/cliffwalk.jpg",
+  Lauterbrunnenstation: "img/europe-2026/Lauterbrunnenstation.jpg",
+  bikerental: "img/europe-2026/bikerental.jpg",
+  staubbachfalls: "img/europe-2026/staubbachfalls.jpg",
+  StaubbachbänkliWengen: "img/europe-2026/StaubbachbänkliWengen.jpg",
+  Stechelberg: "img/europe-2026/Stechelberg.jpg",
+  Bachalpsee: "img/europe-2026/Bachalpsee.jpg",
+  Mürrenbachfallview: "img/europe-2026/Mürrenbachfallview.jpg",
+  KircheWengen: "img/europe-2026/KircheWengen.jpg",
+  wengen: "img/europe-2026/wengen.jpg",
+  LauterbrunnenChurch: "img/europe-2026/LauterbrunnenChurch.jpg",
+  Lauterbrunnenvalley: "img/europe-2026/Lauterbrunnenvalley.jpg",
+  zurichhb: "img/europe-2026/zurichhb.jpg",
+  Niederdorf: "img/europe-2026/Niederdorf.jpg",
+  Grossmünster: "img/europe-2026/Grossmünster.jpg",
+  StPeterChurch: "img/europe-2026/St.Peter'sChurch.jpg",
+  Rathaus: "img/europe-2026/Rathaus.jpg",
+  lakezurich: "img/europe-2026/lakezurich.jpg",
+  siwsschuchi: "img/europe-2026/swisschuchi.jpg",
+  transportmuseum: "img/europe-2026/transportmuseum.jpg",
+  lionmonument: "img/europe-2026/lionmonument.jpg",
+  lucerncruise: "img/europe-2026/lucerncruise.jpg",
+  lucernkornmart: "img/europe-2026/lucernkornmart.jpg",
+  Weinmarkt: "img/europe-2026/Weinmarkt.jpg",
+  Hirschenplatz: "img/europe-2026/Hirschenplatz.jpg",
+  Kapellbruecke: "img/europe-2026/Kapellbruecke.jpg",
+  Spreuerbrücke: "img/europe-2026/Spreuerbrücke.jpg",
+  LuzernBahnhof: "img/europe-2026/LuzernBahnhof.jpg",
+  KriensGondola: "img/europe-2026/KriensGondola.jpg",
+  pilatus: "img/europe-2026/pilatus.jpg",
+  Alpnachstad: "img/europe-2026/Alpnachstad.jpg",
+  stanserhorn: "img/europe-2026/stanserhorn.jpg",
+  Stanserhornsummit: "img/europe-2026/Stanserhornsummit.jpg",
+  cabrio: "img/europe-2026/cabrio.jpg",
   zurich:       "https://images.unsplash.com/photo-1515488764276-beab7607c1e6?auto=format&fit=crop&w=600&h=370&q=80",
-  lucerne: "img/lucerne.jpg"
+  lucerne: "img/europe-2026/lucerne.jpg"
 };
 
 // ── Day-by-day timeline ──────────────────────────────────────
@@ -1183,7 +1213,7 @@ const DAYS = [
 // DAY 13 · Tue 9 Jun · DEPART ZÜRICH
 // =========================================================
 { n:13, date:"Tue, Jun 9", short:"Jun 9", isMove:true,
-  title:"Zürich → Home ✈",
+  title:"Zürich → Hong Kong ✈",
   cities:["Zürich Flughafen"], tentative:false,
   blurb:"Slow morning in Zürich, train to ZRH airport for the 1pm flight home. Last chance for kafi und gipfeli.",
   items:[
@@ -1191,6 +1221,24 @@ const DAYS = [
     { kind:"transit", icon:"🚂", dur:"18 min", cost:"~CHF 7", mode:"Airport Express" },
     { kind:"flight",  name:"Depart ZRH 13:00", note:"Flight home. 🛫 Allow 2.5 hrs before departure — depart hotel by 10:00.", time:"13:00" }
   ]
+},
+
+// =========================================================
+// DAY 14 · Wed 10 Jun · TRANSIT HONGKONG
+// =========================================================
+{ n:14, date:"Wed, Jun 10", short:"Jun 10",
+  title:"Hong Kong → Home ✈",
+  cities:["Hong Kong"], tentative:false,
+  blurb:"Transit in Hong Kong around 8 hours, back to Penang",
+  items: [
+  { kind:"flight",  name:"Arrived HKG 06:55", note:"Transit in HKG 🛫 for 8 hours. Clear immigration & store hand-carry at left-luggage if needed.", time:"06:55" },
+  { kind:"transit", icon:"🚂", dur:"24 min", cost:"HK$115 (or HK$205 round-trip)", mode:"Airport Express → Hong Kong Station" },
+  { kind:"food",    icon:"🥟", name:"Tim Ho Wan 添好运 (Central)", note:"Shop 12A, Level 1, MTR Hong Kong Station — inside the Airport Express terminal! Opens 9 AM. Must-try: baked BBQ pork buns, shrimp dumplings, rice in lotus leaf. 1 Michelin star, ~HK$100-150/person.", time:"09:00" },
+  { kind:"transit", icon:"🚶", dur:"10 min", cost:"Free", mode:"Walk to Sheung Wan (or 1 MTR stop)" },
+  { kind:"shop",    icon:"🍪", name:"Jenny Bakery 珍妮曲奇 (Sheung Wan)", note:"15 Wing Wo St, Sheung Wan — shorter queue than TST branch! Cash only 💵. Get the 4-mix butter cookies (320g, 33pcs) or chocolate macadamia. Opens 10 AM.", time:"11:00" },
+  { kind:"transit", icon:"🚂", dur:"24 min", cost:"Return free if same-day Octopus", mode:"Airport Express → HKG" },
+  { kind:"flight",  name:"Home ✈", note:"Flight home 🛫. Allow 2.5 hrs before departure — reach airport by 13:00. Leave Central by 12:15 latest.", time:"15:30" }
+]
 }
 
 
@@ -1577,3 +1625,45 @@ const ZH_TRANSLATIONS = {
   "Swiss Museum of Transport (optional)": "瑞士交通博物馆（可选）",
   "Switzerland's most-visited museum — trains, cars, planes, ships, space travel, media. Plan C leaves you with more afternoon time than Plan B, so this fits if you skip the revolving restaurant lunch on the mountain. Needs minimum 2 hrs. 50% off with Swiss Pass.": "瑞士参观人数最多的博物馆——火车、汽车、飞机、轮船、太空旅行、媒体。计划 C 比计划 B 给您留下更多的下午时间，所以如果您跳过山上的旋转餐厅午餐，这很适合。至少需要 2 小时。持瑞士通票可享受 50% 折扣。"
 };
+
+// ── Bridge object read by engine.js ────────────────────────────
+// This is the only thing the shared rendering engine (engine.js)
+// looks at. Everything above stays in its familiar shape so it's
+// still easy to hand-edit; this just packages it up with an id,
+// start/end dates (used for "today" detection, past-trip archiving
+// and home-page grouping), and two OPTIONAL trip-specific extras:
+//   railPass       — sidebar "pass active" widget; omit if this
+//                     trip has no multi-day rail/travel pass.
+//   currencySwitch — if costs switch currency partway through the
+//                     trip (e.g. leaving the Eurozone); omit for a
+//                     single-currency trip.
+window.TRIP_DATA = {
+  id: "europe-2026",
+  trip: Object.assign({}, TRIP, {
+    startDate: "2026-05-28",
+    endDate:   "2026-06-09",
+    currency:  "€",
+    tagline:   "Six hotels, four train days, the Matterhorn, the Eiger."
+  }),
+  hotels: HOTELS,
+  hotelMap: HOTEL_MAP,
+  glyphs: G,
+  transportIcons: TRANSPORT_ICONS,
+  foodCities: FOOD_CITIES,
+  foods: FOODS,
+  costs: COSTS,
+  photos: PHOTOS,
+  days: DAYS,
+  zhTranslations: ZH_TRANSLATIONS,
+  railPass: {
+    flag: "🇨🇭",
+    label: "Swiss Travel Pass",
+    dateRange: "3–8 June",
+    fromDay: 7,
+    toDay: 12,
+    perks: ["Trains ✓", "Boats ✓", "500+ museums", "50% cable cars"]
+  },
+  currencySwitch: { atDay: 7, after: "CHF" }
+};
+
+})();
